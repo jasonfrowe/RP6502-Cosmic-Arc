@@ -79,6 +79,7 @@ static uint8_t planet_color_set = 0;   // cycles 0-4; drives ground palette vari
 uint8_t vsync_last = 0;
 uint16_t timer_accumulator = 0;
 bool music_enabled = true;
+static bool alt_f4_prev = false;
 
 static unsigned tilemap_addr(unsigned tilemap_base, uint8_t x, uint8_t y)
 {
@@ -738,6 +739,15 @@ void process_audio_frame(void) {
     }
 }
 
+static void quit_game_cleanly(void)
+{
+    music_enabled = false;
+    sound_set_lander_motor(false);
+    sound_set_beam(false);
+    opl_silence_all();
+    OPL_Config(0, OPL_ADDR);
+}
+
 // Deadzone threshold for 4-way dominant-axis analog stick logic (0-127)
 #define ANALOG_4WAY_DEADZONE 32
 
@@ -811,8 +821,18 @@ int main(void)
         // Get Input from Keyboard/Gamepad
         handle_input();
 
-        // ALT+F4 exits the game cleanly
-        if ((key(KEY_LEFTALT) || key(KEY_RIGHTALT)) && key(KEY_F4)) return 0;
+        // Quit on Alt+F4 (edge-triggered) to avoid repeated handling while held.
+        {
+            bool alt_down = key(KEY_LEFTALT) || key(KEY_RIGHTALT);
+            bool alt_f4_now = alt_down && key(KEY_F4);
+            bool alt_f4_pressed = alt_f4_now && !alt_f4_prev;
+            alt_f4_prev = alt_f4_now;
+
+            if (alt_f4_pressed) {
+                quit_game_cleanly();
+                return 0;
+            }
+        }
 
         if (game_mode == GAME_MODE_DEMO) {
             bool fire_pressed = is_action_pressed(0, ACTION_FIRE);
