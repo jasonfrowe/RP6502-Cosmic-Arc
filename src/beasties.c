@@ -1,4 +1,5 @@
 #include <rp6502.h>
+#include "xram.h"
 #include <stdint.h>
 #include <stdbool.h>
 #include "constants.h"
@@ -61,15 +62,15 @@ static unsigned frame_ptr(uint8_t type, bool moving_right, uint8_t frame)
 
 static void write_beastie(unsigned config, int16_t x, int16_t y, unsigned ptr)
 {
-    xram0_struct_set(config, vga_mode4_sprite_t, x_pos_px, x);
-    xram0_struct_set(config, vga_mode4_sprite_t, y_pos_px, y);
-    xram0_struct_set(config, vga_mode4_sprite_t, xram_sprite_ptr, ptr);
+    xram0_struct_set(config, mode4_sprite_t, x_pos_px, x);
+    xram0_struct_set(config, mode4_sprite_t, y_pos_px, y);
+    xram0_struct_set(config, mode4_sprite_t, xram_sprite_ptr, ptr);
 }
 
 static void hide_beastie(unsigned config)
 {
-    xram0_struct_set(config, vga_mode4_sprite_t, x_pos_px, -32);
-    xram0_struct_set(config, vga_mode4_sprite_t, y_pos_px, -32);
+    xram0_struct_set(config, mode4_sprite_t, x_pos_px, -32);
+    xram0_struct_set(config, mode4_sprite_t, y_pos_px, -32);
 }
 
 static void reset_one(Beastie* beastie, int16_t x, int8_t dx, uint8_t type)

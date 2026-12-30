@@ -1,4 +1,5 @@
 #include <rp6502.h>
+#include "xram.h"
 #include <stdint.h>
 #include <stdbool.h>
 #include "constants.h"
@@ -201,7 +202,7 @@ void mothership_reset(void)
     mothership_destroy_timer = 0;
     mothership_respawned_after_destruction = mothership_waiting_for_respawn;
     mothership_waiting_for_respawn = false;
-    xram0_struct_set(MOTHERSHIP_CONFIG, vga_mode2_config_t, y_pos_px, mothership_y);
+    xram0_struct_set(MOTHERSHIP_CONFIG, mode2_config_t, y_pos_px, mothership_y);
 }
 
 void mothership_reset_appear(void)
@@ -221,7 +222,7 @@ void mothership_reset_appear(void)
         palette_write_entry(mothership_destruction_indices[i], 0);
     }
     apply_mothership_palette();
-    xram0_struct_set(MOTHERSHIP_CONFIG, vga_mode2_config_t, y_pos_px, mothership_y);
+    xram0_struct_set(MOTHERSHIP_CONFIG, mode2_config_t, y_pos_px, mothership_y);
     if (mothership_sfx_enabled)
         sound_play_mothership_appear();
 }
@@ -293,7 +294,7 @@ void mothership_update(void)
 
     if (mothership_state == MOTHERSHIP_DEPARTING) {
         mothership_y -= MOTHERSHIP_DEPART_SPEED;
-        xram0_struct_set(MOTHERSHIP_CONFIG, vga_mode2_config_t, y_pos_px, mothership_y);
+        xram0_struct_set(MOTHERSHIP_CONFIG, mode2_config_t, y_pos_px, mothership_y);
         if (mothership_y <= MOTHERSHIP_DEPART_OFFSCREEN_Y) {
             // Fully off screen — signal caller, then begin the re-entry scroll
             mothership_departed = true;
@@ -323,7 +324,7 @@ void mothership_update(void)
             mothership_y = MOTHERSHIP_LAND_Y;
             mothership_state = MOTHERSHIP_LANDED;
         }
-        xram0_struct_set(MOTHERSHIP_CONFIG, vga_mode2_config_t, y_pos_px, mothership_y);
+        xram0_struct_set(MOTHERSHIP_CONFIG, mode2_config_t, y_pos_px, mothership_y);
     }
 
     if (++mothership_tick < MOTHERSHIP_TICKS)

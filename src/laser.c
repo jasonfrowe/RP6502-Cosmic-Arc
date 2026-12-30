@@ -1,4 +1,5 @@
 #include <rp6502.h>
+#include "xram.h"
 #include <stdint.h>
 #include <stdbool.h>
 #include "constants.h"
@@ -30,8 +31,8 @@ static bool    laser_active   = false;
 
 static void write_laser_pos(int16_t x, int16_t y)
 {
-    xram0_struct_set(LASER_CONFIG, vga_mode4_sprite_t, x_pos_px, x);
-    xram0_struct_set(LASER_CONFIG, vga_mode4_sprite_t, y_pos_px, y);
+    xram0_struct_set(LASER_CONFIG, mode4_sprite_t, x_pos_px, x);
+    xram0_struct_set(LASER_CONFIG, mode4_sprite_t, y_pos_px, y);
 }
 
 static void deactivate_laser(void)
@@ -63,28 +64,28 @@ bool laser_fire(LaserDirection dir)
             laser_x = MOTHERSHIP_X - LASER_HALF_SIZE;
             laser_y = LASER_SHIP_TOP;
             laser_dy = -LASER_SPEED;
-            xram0_struct_set(LASER_CONFIG, vga_mode4_sprite_t, xram_sprite_ptr, LASER_FRAME_VERT);
+            xram0_struct_set(LASER_CONFIG, mode4_sprite_t, xram_sprite_ptr, LASER_FRAME_VERT);
             break;
         case LASER_DOWN:
             // Sprite bottom aligned to ship bottom; centered horizontally — moves down
             laser_x = MOTHERSHIP_X - LASER_HALF_SIZE;
             laser_y = LASER_SHIP_BOTTOM - LASER_HALF_SIZE * 2;
             laser_dy = LASER_SPEED;
-            xram0_struct_set(LASER_CONFIG, vga_mode4_sprite_t, xram_sprite_ptr, LASER_FRAME_VERT);
+            xram0_struct_set(LASER_CONFIG, mode4_sprite_t, xram_sprite_ptr, LASER_FRAME_VERT);
             break;
         case LASER_LEFT:
             // Sprite left aligned to ship left; centered vertically — moves left
             laser_x = LASER_SHIP_LEFT;
             laser_y = MOTHERSHIP_Y - LASER_HALF_SIZE;
             laser_dx = -LASER_SPEED;
-            xram0_struct_set(LASER_CONFIG, vga_mode4_sprite_t, xram_sprite_ptr, LASER_FRAME_HORIZ);
+            xram0_struct_set(LASER_CONFIG, mode4_sprite_t, xram_sprite_ptr, LASER_FRAME_HORIZ);
             break;
         case LASER_RIGHT:
             // Sprite right aligned to ship right; centered vertically — moves right
             laser_x = LASER_SHIP_RIGHT - LASER_HALF_SIZE * 2;
             laser_y = MOTHERSHIP_Y - LASER_HALF_SIZE;
             laser_dx = LASER_SPEED;
-            xram0_struct_set(LASER_CONFIG, vga_mode4_sprite_t, xram_sprite_ptr, LASER_FRAME_HORIZ);
+            xram0_struct_set(LASER_CONFIG, mode4_sprite_t, xram_sprite_ptr, LASER_FRAME_HORIZ);
             break;
         default:
             laser_active = false;

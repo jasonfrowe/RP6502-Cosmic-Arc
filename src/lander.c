@@ -1,4 +1,5 @@
 #include <rp6502.h>
+#include "xram.h"
 #include <stdint.h>
 #include <stdbool.h>
 #include "constants.h"
@@ -181,14 +182,14 @@ static void beam_draw_tiles(void)
 
 static void write_lander_pos(int16_t x, int16_t y)
 {
-    xram0_struct_set(LANDER_CONFIG, vga_mode4_sprite_t, x_pos_px, x);
-    xram0_struct_set(LANDER_CONFIG, vga_mode4_sprite_t, y_pos_px, y);
+    xram0_struct_set(LANDER_CONFIG, mode4_sprite_t, x_pos_px, x);
+    xram0_struct_set(LANDER_CONFIG, mode4_sprite_t, y_pos_px, y);
 }
 
 static void write_lander_frame(uint8_t f)
 {
     unsigned ptr = LANDER_DATA + ((unsigned)f * 16u * 16u * 2u);
-    xram0_struct_set(LANDER_CONFIG, vga_mode4_sprite_t, xram_sprite_ptr, ptr);
+    xram0_struct_set(LANDER_CONFIG, mode4_sprite_t, xram_sprite_ptr, ptr);
 }
 
 void lander_init(void)
@@ -204,8 +205,8 @@ void lander_reset(void)
             beam_has_beastie = false;
         }
         beam_erase();
-        xram0_struct_set(BEAM_CONFIG, vga_mode4_sprite_t, x_pos_px, -32);
-        xram0_struct_set(BEAM_CONFIG, vga_mode4_sprite_t, y_pos_px, -32);
+        xram0_struct_set(BEAM_CONFIG, mode4_sprite_t, x_pos_px, -32);
+        xram0_struct_set(BEAM_CONFIG, mode4_sprite_t, y_pos_px, -32);
     }
     beam_active = false;
     beam_flicker_on = false;
@@ -380,12 +381,12 @@ void lander_update(bool planet_phase)
             // must be hidden or it peeks below the last tile row.
             if (beam_has_beastie) {
                 unsigned beam_ptr = BEAM_DATA + (unsigned)beam_anim_frame * BEAM_FRAME_SIZE;
-                xram0_struct_set(BEAM_CONFIG, vga_mode4_sprite_t, xram_sprite_ptr, beam_ptr);
-                xram0_struct_set(BEAM_CONFIG, vga_mode4_sprite_t, x_pos_px, (int16_t)(lander_x + 4));
-                xram0_struct_set(BEAM_CONFIG, vga_mode4_sprite_t, y_pos_px, beam_beastie_y);
+                xram0_struct_set(BEAM_CONFIG, mode4_sprite_t, xram_sprite_ptr, beam_ptr);
+                xram0_struct_set(BEAM_CONFIG, mode4_sprite_t, x_pos_px, (int16_t)(lander_x + 4));
+                xram0_struct_set(BEAM_CONFIG, mode4_sprite_t, y_pos_px, beam_beastie_y);
             } else {
-                xram0_struct_set(BEAM_CONFIG, vga_mode4_sprite_t, x_pos_px, -32);
-                xram0_struct_set(BEAM_CONFIG, vga_mode4_sprite_t, y_pos_px, -32);
+                xram0_struct_set(BEAM_CONFIG, mode4_sprite_t, x_pos_px, -32);
+                xram0_struct_set(BEAM_CONFIG, mode4_sprite_t, y_pos_px, -32);
             }
         } else if (beam_active) {
             beam_active = false;
@@ -397,8 +398,8 @@ void lander_update(bool planet_phase)
             }
             beam_erase();
             beam_restore_palette();
-            xram0_struct_set(BEAM_CONFIG, vga_mode4_sprite_t, x_pos_px, -32);
-            xram0_struct_set(BEAM_CONFIG, vga_mode4_sprite_t, y_pos_px, -32);
+            xram0_struct_set(BEAM_CONFIG, mode4_sprite_t, x_pos_px, -32);
+            xram0_struct_set(BEAM_CONFIG, mode4_sprite_t, y_pos_px, -32);
         }
     }
 
@@ -433,8 +434,8 @@ void lander_respawn(void)
         }
         beam_erase();
         beam_restore_palette();
-        xram0_struct_set(BEAM_CONFIG, vga_mode4_sprite_t, x_pos_px, -32);
-        xram0_struct_set(BEAM_CONFIG, vga_mode4_sprite_t, y_pos_px, -32);
+        xram0_struct_set(BEAM_CONFIG, mode4_sprite_t, x_pos_px, -32);
+        xram0_struct_set(BEAM_CONFIG, mode4_sprite_t, y_pos_px, -32);
         beam_active = false;
     }
     lander_dying = true;

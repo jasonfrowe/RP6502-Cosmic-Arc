@@ -95,15 +95,8 @@ Your score is displayed at the bottom of the screen.
 ## Prerequisites
 
 ### 1. LLVM-MOS SDK
-The project requires the [LLVM-MOS SDK](https://llvm-mos.org/wiki/Welcome) to be installed and in your `PATH`.
-- **VSCode Tip:** If LLVM-MOS conflicts with your system LLVM, add the following to `.vscode/settings.json`:
-  ```json
-  {
-      "cmake.environment": {
-          "PATH": "~/llvm-mos/bin:${env:PATH}"
-      }
-  }
-  ```
+CMake 3.28 or later and a recent llvm-mos, installed as in the [Picocomputer SDK guide](https://picocomputer.github.io/sdk.html#installing-the-prerequisites).
+To update the tools in `tools/`, run `cmake -P tools/rp6502.cmake`.
 
 ### 2. Python Environment
 Python 3.9+ is required for the build tools and asset pipeline.
@@ -128,14 +121,14 @@ Python 3.9+ is required for the build tools and asset pipeline.
    code .
    ```
 2. **Configure CMake:**
-   When prompted by the VSCode CMake extension, select **[Unspecified]** for the kit, or let it detect the LLVM-MOS toolchain.
+   When prompted by the VSCode CMake extension, select the **llvm-mos/Release** preset (or **llvm-mos/Debug** to debug in the emulator).
 
 ## Building & Running
 
-- **Build & Upload:** Press **F5** in VSCode. This will:
-  1. Compile the C/ASM source code using LLVM-MOS.
-  2. Pack the assets into an RP6502 ROM.
-  3. Upload the ROM to the Picocomputer via USB.
+- **Command line:** `cmake --preset llvm-mos/Release`, then `cmake --build --preset llvm-mos/Release`. The ROM is
+  `build/llvm-mos/release/CosmicArc/CosmicArc.rp6502`.
+- **Build & Run:** Press **F5** in VSCode. **RP6502-EMU** runs the ROM in the emulator, **RP6502-PICO** uploads it to the
+  Picocomputer via USB, and **RP6502-WEB** opens it in a browser.
 - **Serial Connection:** The `tools/rp6502.py` script manages the connection. The first time you run the project, it will create a `.rp6502` configuration file. Adjust the `device` path if the auto-detection fails.
 
 ## Asset Pipeline

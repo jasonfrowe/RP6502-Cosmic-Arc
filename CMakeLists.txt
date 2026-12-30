@@ -1,12 +1,8 @@
-cmake_minimum_required(VERSION 3.18)
+cmake_minimum_required(VERSION 3.28)
 
-add_subdirectory(tools)
-
-set(LLVM_MOS_PLATFORM rp6502)
-find_package(llvm-mos-sdk REQUIRED)
+include(${CMAKE_CURRENT_LIST_DIR}/tools/rp6502.cmake)
 
 project(CosmicArc C CXX ASM)
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 add_executable(CosmicArc)
 rp6502_asset(CosmicArc 0x10000 images/MainScreen_tiles.bin)
@@ -25,6 +21,12 @@ rp6502_executable(CosmicArc
     DATA file 
     RESET file
 )
+
+rp6502_web(CosmicArc)
+
+# For size, at link time too: with LTO that is where the code is generated.
+target_compile_options(CosmicArc PRIVATE -Os)
+target_link_options(CosmicArc PRIVATE -Os)
 
 target_sources(CosmicArc PRIVATE
     src/main.c
@@ -49,6 +51,10 @@ rp6502_executable(GamepadMapper
     DATA file
     RESET file
 )
+
+# For size, at link time too: with LTO that is where the code is generated.
+target_compile_options(GamepadMapper PRIVATE -Os)
+target_link_options(GamepadMapper PRIVATE -Os)
 
 target_sources(GamepadMapper PRIVATE
     src/gamepad_mapper.c

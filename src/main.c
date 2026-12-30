@@ -1,4 +1,5 @@
 #include <rp6502.h>
+#include "xram.h"
 #include <stdio.h>
 #include <stdbool.h>
 #include "constants.h"
@@ -629,91 +630,91 @@ static void init_graphics(void)
     mothership_init();
     MAIN_MAP_CONFIG = SPRITE_DATA_END;
 
-    xram0_struct_set(MAIN_MAP_CONFIG, vga_mode2_config_t, x_wrap, false);
-    xram0_struct_set(MAIN_MAP_CONFIG, vga_mode2_config_t, y_wrap, false);
-    xram0_struct_set(MAIN_MAP_CONFIG, vga_mode2_config_t, x_pos_px, 0);
-    xram0_struct_set(MAIN_MAP_CONFIG, vga_mode2_config_t, y_pos_px, 0);
-    xram0_struct_set(MAIN_MAP_CONFIG, vga_mode2_config_t, width_tiles,  MAIN_MAP_WIDTH_TILES);
-    xram0_struct_set(MAIN_MAP_CONFIG, vga_mode2_config_t, height_tiles, MAIN_MAP_HEIGHT_TILES);
-    xram0_struct_set(MAIN_MAP_CONFIG, vga_mode2_config_t, xram_data_ptr,    MAIN_MAP_TILEMAP_DATA); // tile ID grid
-    xram0_struct_set(MAIN_MAP_CONFIG, vga_mode2_config_t, xram_palette_ptr, PALETTE_ADDR);
-    xram0_struct_set(MAIN_MAP_CONFIG, vga_mode2_config_t, xram_tile_ptr,    MAIN_MAP_DATA);        // tile bitmaps
+    xram0_struct_set(MAIN_MAP_CONFIG, mode2_config_t, x_wrap, false);
+    xram0_struct_set(MAIN_MAP_CONFIG, mode2_config_t, y_wrap, false);
+    xram0_struct_set(MAIN_MAP_CONFIG, mode2_config_t, x_pos_px, 0);
+    xram0_struct_set(MAIN_MAP_CONFIG, mode2_config_t, y_pos_px, 0);
+    xram0_struct_set(MAIN_MAP_CONFIG, mode2_config_t, width_tiles,  MAIN_MAP_WIDTH_TILES);
+    xram0_struct_set(MAIN_MAP_CONFIG, mode2_config_t, height_tiles, MAIN_MAP_HEIGHT_TILES);
+    xram0_struct_set(MAIN_MAP_CONFIG, mode2_config_t, xram_data_ptr,    MAIN_MAP_TILEMAP_DATA); // tile ID grid
+    xram0_struct_set(MAIN_MAP_CONFIG, mode2_config_t, xram_palette_ptr, PALETTE_ADDR);
+    xram0_struct_set(MAIN_MAP_CONFIG, mode2_config_t, xram_tile_ptr,    MAIN_MAP_DATA);        // tile bitmaps
 
     // Mode 2 args: MODE, OPTIONS, CONFIG, PLANE, BEGIN, END
     // OPTIONS: bit3=0 (8x8 tiles), bit[2:0]=3 (8-bit color index) => 0b0011 = 3
     // Plane 0 = background fill layer (behind sprite plane 1)
-    if (xreg_vga_mode(2, 0x03, MAIN_MAP_CONFIG, 0, 0, 0) < 0) {
+    if (xreg_vga_mode2(0x03, MAIN_MAP_CONFIG, 0, 0, 0) < 0) {
         puts("xreg_vga_mode failed");
         return;
     }
 
-    MOTHERSHIP_CONFIG = MAIN_MAP_CONFIG + sizeof(vga_mode2_config_t);
+    MOTHERSHIP_CONFIG = MAIN_MAP_CONFIG + sizeof(mode2_config_t);
 
-    xram0_struct_set(MOTHERSHIP_CONFIG, vga_mode2_config_t, x_wrap, false);
-    xram0_struct_set(MOTHERSHIP_CONFIG, vga_mode2_config_t, y_wrap, false);
-    xram0_struct_set(MOTHERSHIP_CONFIG, vga_mode2_config_t, x_pos_px, 0);
-    xram0_struct_set(MOTHERSHIP_CONFIG, vga_mode2_config_t, y_pos_px, -176);
-    xram0_struct_set(MOTHERSHIP_CONFIG, vga_mode2_config_t, width_tiles,  MAIN_MAP_WIDTH_TILES);
-    xram0_struct_set(MOTHERSHIP_CONFIG, vga_mode2_config_t, height_tiles, MAIN_MAP_HEIGHT_TILES);
-    xram0_struct_set(MOTHERSHIP_CONFIG, vga_mode2_config_t, xram_data_ptr,    MOTHERSHIP_MAP_TILEMAP_DATA); // tile ID grid
-    xram0_struct_set(MOTHERSHIP_CONFIG, vga_mode2_config_t, xram_palette_ptr, PALETTE_ADDR);
-    xram0_struct_set(MOTHERSHIP_CONFIG, vga_mode2_config_t, xram_tile_ptr,    MAIN_MAP_DATA);
+    xram0_struct_set(MOTHERSHIP_CONFIG, mode2_config_t, x_wrap, false);
+    xram0_struct_set(MOTHERSHIP_CONFIG, mode2_config_t, y_wrap, false);
+    xram0_struct_set(MOTHERSHIP_CONFIG, mode2_config_t, x_pos_px, 0);
+    xram0_struct_set(MOTHERSHIP_CONFIG, mode2_config_t, y_pos_px, -176);
+    xram0_struct_set(MOTHERSHIP_CONFIG, mode2_config_t, width_tiles,  MAIN_MAP_WIDTH_TILES);
+    xram0_struct_set(MOTHERSHIP_CONFIG, mode2_config_t, height_tiles, MAIN_MAP_HEIGHT_TILES);
+    xram0_struct_set(MOTHERSHIP_CONFIG, mode2_config_t, xram_data_ptr,    MOTHERSHIP_MAP_TILEMAP_DATA); // tile ID grid
+    xram0_struct_set(MOTHERSHIP_CONFIG, mode2_config_t, xram_palette_ptr, PALETTE_ADDR);
+    xram0_struct_set(MOTHERSHIP_CONFIG, mode2_config_t, xram_tile_ptr,    MAIN_MAP_DATA);
 
-    if (xreg_vga_mode(2, 0x03, MOTHERSHIP_CONFIG, 2, 0, 0) < 0) {
+    if (xreg_vga_mode2(0x03, MOTHERSHIP_CONFIG, 2, 0, 0) < 0) {
         puts("xreg_vga_mode failed");
         return;
     }
 
-    LASER_CONFIG = MOTHERSHIP_CONFIG + sizeof(vga_mode2_config_t);
+    LASER_CONFIG = MOTHERSHIP_CONFIG + sizeof(mode2_config_t);
 
-    xram0_struct_set(LASER_CONFIG, vga_mode4_sprite_t, x_pos_px, 0);
-    xram0_struct_set(LASER_CONFIG, vga_mode4_sprite_t, y_pos_px, 0);
-    xram0_struct_set(LASER_CONFIG, vga_mode4_sprite_t, xram_sprite_ptr, LASER_DATA);
-    xram0_struct_set(LASER_CONFIG, vga_mode4_sprite_t, log_size, LASER_SPRITE_LOG_SIZE);
-    xram0_struct_set(LASER_CONFIG, vga_mode4_sprite_t, has_opacity_metadata, false);
+    xram0_struct_set(LASER_CONFIG, mode4_sprite_t, x_pos_px, 0);
+    xram0_struct_set(LASER_CONFIG, mode4_sprite_t, y_pos_px, 0);
+    xram0_struct_set(LASER_CONFIG, mode4_sprite_t, xram_sprite_ptr, LASER_DATA);
+    xram0_struct_set(LASER_CONFIG, mode4_sprite_t, log_size, LASER_SPRITE_LOG_SIZE);
+    xram0_struct_set(LASER_CONFIG, mode4_sprite_t, has_opacity_metadata, false);
 
-    ASTEROID_CONFIG = LASER_CONFIG + sizeof(vga_mode4_sprite_t);
+    ASTEROID_CONFIG = LASER_CONFIG + sizeof(mode4_sprite_t);
 
-    xram0_struct_set(ASTEROID_CONFIG, vga_mode4_sprite_t, x_pos_px, 0);
-    xram0_struct_set(ASTEROID_CONFIG, vga_mode4_sprite_t, y_pos_px, 0);
-    xram0_struct_set(ASTEROID_CONFIG, vga_mode4_sprite_t, xram_sprite_ptr, ASTEROID_DATA);
-    xram0_struct_set(ASTEROID_CONFIG, vga_mode4_sprite_t, log_size, 3); // 8x8 sprites  
-    xram0_struct_set(ASTEROID_CONFIG, vga_mode4_sprite_t, has_opacity_metadata, false);
+    xram0_struct_set(ASTEROID_CONFIG, mode4_sprite_t, x_pos_px, 0);
+    xram0_struct_set(ASTEROID_CONFIG, mode4_sprite_t, y_pos_px, 0);
+    xram0_struct_set(ASTEROID_CONFIG, mode4_sprite_t, xram_sprite_ptr, ASTEROID_DATA);
+    xram0_struct_set(ASTEROID_CONFIG, mode4_sprite_t, log_size, 3); // 8x8 sprites  
+    xram0_struct_set(ASTEROID_CONFIG, mode4_sprite_t, has_opacity_metadata, false);
 
-    BEASTIE1_CONFIG = ASTEROID_CONFIG + sizeof(vga_mode4_sprite_t);
+    BEASTIE1_CONFIG = ASTEROID_CONFIG + sizeof(mode4_sprite_t);
 
-    xram0_struct_set(BEASTIE1_CONFIG, vga_mode4_sprite_t, x_pos_px, -32);
-    xram0_struct_set(BEASTIE1_CONFIG, vga_mode4_sprite_t, y_pos_px, -32);
-    xram0_struct_set(BEASTIE1_CONFIG, vga_mode4_sprite_t, xram_sprite_ptr, BEASTIES_DATA);
-    xram0_struct_set(BEASTIE1_CONFIG, vga_mode4_sprite_t, log_size, 3); // 8x8 sprites
-    xram0_struct_set(BEASTIE1_CONFIG, vga_mode4_sprite_t, has_opacity_metadata, false);
+    xram0_struct_set(BEASTIE1_CONFIG, mode4_sprite_t, x_pos_px, -32);
+    xram0_struct_set(BEASTIE1_CONFIG, mode4_sprite_t, y_pos_px, -32);
+    xram0_struct_set(BEASTIE1_CONFIG, mode4_sprite_t, xram_sprite_ptr, BEASTIES_DATA);
+    xram0_struct_set(BEASTIE1_CONFIG, mode4_sprite_t, log_size, 3); // 8x8 sprites
+    xram0_struct_set(BEASTIE1_CONFIG, mode4_sprite_t, has_opacity_metadata, false);
 
-    BEASTIE2_CONFIG = BEASTIE1_CONFIG + sizeof(vga_mode4_sprite_t);
+    BEASTIE2_CONFIG = BEASTIE1_CONFIG + sizeof(mode4_sprite_t);
 
-    xram0_struct_set(BEASTIE2_CONFIG, vga_mode4_sprite_t, x_pos_px, -32);
-    xram0_struct_set(BEASTIE2_CONFIG, vga_mode4_sprite_t, y_pos_px, -32);
-    xram0_struct_set(BEASTIE2_CONFIG, vga_mode4_sprite_t, xram_sprite_ptr, BEASTIES_DATA);
-    xram0_struct_set(BEASTIE2_CONFIG, vga_mode4_sprite_t, log_size, 3); // 8x8 sprites
-    xram0_struct_set(BEASTIE2_CONFIG, vga_mode4_sprite_t, has_opacity_metadata, false);
+    xram0_struct_set(BEASTIE2_CONFIG, mode4_sprite_t, x_pos_px, -32);
+    xram0_struct_set(BEASTIE2_CONFIG, mode4_sprite_t, y_pos_px, -32);
+    xram0_struct_set(BEASTIE2_CONFIG, mode4_sprite_t, xram_sprite_ptr, BEASTIES_DATA);
+    xram0_struct_set(BEASTIE2_CONFIG, mode4_sprite_t, log_size, 3); // 8x8 sprites
+    xram0_struct_set(BEASTIE2_CONFIG, mode4_sprite_t, has_opacity_metadata, false);
 
-    LANDER_CONFIG = BEASTIE2_CONFIG + sizeof(vga_mode4_sprite_t);
+    LANDER_CONFIG = BEASTIE2_CONFIG + sizeof(mode4_sprite_t);
 
-    xram0_struct_set(LANDER_CONFIG, vga_mode4_sprite_t, x_pos_px, -32);
-    xram0_struct_set(LANDER_CONFIG, vga_mode4_sprite_t, y_pos_px, -32);
-    xram0_struct_set(LANDER_CONFIG, vga_mode4_sprite_t, xram_sprite_ptr, LANDER_DATA);
-    xram0_struct_set(LANDER_CONFIG, vga_mode4_sprite_t, log_size, 4); // 16x16 sprites
-    xram0_struct_set(LANDER_CONFIG, vga_mode4_sprite_t, has_opacity_metadata, false);
+    xram0_struct_set(LANDER_CONFIG, mode4_sprite_t, x_pos_px, -32);
+    xram0_struct_set(LANDER_CONFIG, mode4_sprite_t, y_pos_px, -32);
+    xram0_struct_set(LANDER_CONFIG, mode4_sprite_t, xram_sprite_ptr, LANDER_DATA);
+    xram0_struct_set(LANDER_CONFIG, mode4_sprite_t, log_size, 4); // 16x16 sprites
+    xram0_struct_set(LANDER_CONFIG, mode4_sprite_t, has_opacity_metadata, false);
 
-    BEAM_CONFIG = LANDER_CONFIG + sizeof(vga_mode4_sprite_t);
+    BEAM_CONFIG = LANDER_CONFIG + sizeof(mode4_sprite_t);
 
-    xram0_struct_set(BEAM_CONFIG, vga_mode4_sprite_t, x_pos_px, -32);
-    xram0_struct_set(BEAM_CONFIG, vga_mode4_sprite_t, y_pos_px, -32);
-    xram0_struct_set(BEAM_CONFIG, vga_mode4_sprite_t, xram_sprite_ptr, BEAM_DATA);
-    xram0_struct_set(BEAM_CONFIG, vga_mode4_sprite_t, log_size, 3); // 8x8 sprites
-    xram0_struct_set(BEAM_CONFIG, vga_mode4_sprite_t, has_opacity_metadata, false);
+    xram0_struct_set(BEAM_CONFIG, mode4_sprite_t, x_pos_px, -32);
+    xram0_struct_set(BEAM_CONFIG, mode4_sprite_t, y_pos_px, -32);
+    xram0_struct_set(BEAM_CONFIG, mode4_sprite_t, xram_sprite_ptr, BEAM_DATA);
+    xram0_struct_set(BEAM_CONFIG, mode4_sprite_t, log_size, 3); // 8x8 sprites
+    xram0_struct_set(BEAM_CONFIG, mode4_sprite_t, has_opacity_metadata, false);
 
     // Mode 4 args: MODE, OPTIONS, CONFIG, LENGTH, PLANE, BEGIN, END
-    if (xreg_vga_mode(4, 0, LASER_CONFIG, 6, 1, 0, SPACE_HEIGHT) < 0) {
+    if (xreg_vga_mode4(0, LASER_CONFIG, 6, 1, 0, SPACE_HEIGHT) < 0) {
         puts("xreg_vga_mode failed");
         return;
     }
@@ -860,7 +861,7 @@ int main(void)
                     gameover_escape_zigzag_tick = 0;
                     gameover_escape_move_tick   = 0;
                     gameover_escape_active      = true;
-                    xram0_struct_set(MOTHERSHIP_CONFIG, vga_mode2_config_t, y_pos_px, 16);
+                    xram0_struct_set(MOTHERSHIP_CONFIG, mode2_config_t, y_pos_px, 16);
                     lander_place(gameover_escape_x, gameover_escape_y);
                     sound_set_lander_motor(true);
                     gameover_stage      = 1;

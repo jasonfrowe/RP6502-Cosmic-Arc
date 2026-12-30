@@ -1,4 +1,5 @@
 #include <rp6502.h>
+#include "xram.h"
 #include <stdint.h>
 #include <stdbool.h>
 #include "constants.h"
@@ -49,14 +50,14 @@ static uint16_t next_rand(void)
 
 static void write_asteroid_pos(int16_t x, int16_t y)
 {
-    xram0_struct_set(ASTEROID_CONFIG, vga_mode4_sprite_t, x_pos_px, x);
-    xram0_struct_set(ASTEROID_CONFIG, vga_mode4_sprite_t, y_pos_px, y);
+    xram0_struct_set(ASTEROID_CONFIG, mode4_sprite_t, x_pos_px, x);
+    xram0_struct_set(ASTEROID_CONFIG, mode4_sprite_t, y_pos_px, y);
 }
 
 static void write_asteroid_frame(uint8_t frame)
 {
     unsigned ptr = ASTEROID_DATA + ((unsigned)frame * ASTEROID_FRAME_SIZE);
-    xram0_struct_set(ASTEROID_CONFIG, vga_mode4_sprite_t, xram_sprite_ptr, ptr);
+    xram0_struct_set(ASTEROID_CONFIG, mode4_sprite_t, xram_sprite_ptr, ptr);
 }
 
 static void deactivate_asteroid(void)
