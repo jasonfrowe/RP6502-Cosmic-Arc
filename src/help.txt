@@ -1,1 +1,15 @@
-Cosmic Arc.  Have Fun!
+Cosmic Arc
+
+Clear 8 asteroids in deep space, then fetch the two
+beasties from the planet before the alarm.
+
+                PAD            KEYS
+Laser           stick, D-pad   arrows
+Shuttle         down launches it, then the same
+Tractor beam    hold A         hold Space
+Pause           Start          Enter, Esc
+
+In the menus: A, Space or Enter chooses, B or Esc goes
+back. QUIT is on the title and in the pause menu.
+
+The best score is kept in COSMICAR.DAT.

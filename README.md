@@ -22,7 +22,10 @@ frames: 120
 ## How to Play
 
 ### Starting the Game
-From the title / demo screen, press **Space** (or **A** on a gamepad) to begin. Release and press again to start — a press-and-release is required so the game starts intentionally.
+The title shows a menu under the Ark: `START`, `CONTROLS` and `QUIT`, with the best score below. Choose with the **D-pad**, **left stick** or **arrow keys**, and select with **A**, **Space** or **Enter**.
+
+### Pause
+**Start** on the gamepad, or **Enter** or **Esc**, pauses the game: `RESUME` (also **B** or **Esc**), `END GAME` or `QUIT`.
 
 ---
 
@@ -86,7 +89,7 @@ The shield bar at the bottom of the screen represents your energy reserves. The 
 | Destroy an asteroid | 10 |
 | Capture both beasties and return to Ark | 1 000 |
 
-Your score is displayed at the bottom of the screen.
+Your score is displayed at the bottom of the screen. The best one is on the title, and kept in `COSMICAR.DAT`.
 
 ---
 

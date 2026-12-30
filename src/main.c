@@ -16,6 +16,7 @@
 #include "lander.h"
 #include "sound.h"
 #include "defense.h"
+#include "menus.h"
 
 unsigned MAIN_MAP_CONFIG;
 unsigned MOTHERSHIP_CONFIG;
@@ -57,12 +58,13 @@ unsigned BEAM_CONFIG;
 typedef enum {
     GAME_MODE_DEMO = 0,
     GAME_MODE_PLAYING,
+    GAME_MODE_PAUSED,
     GAME_MODE_GAME_OVER,
 } GameMode;
 
 static GameMode game_mode = GAME_MODE_DEMO;
 static int16_t shield_points = SHIELD_START;
-static bool fire_start_armed = false;
+static bool music_before_pause = false;
 static uint8_t title_tiles_backup[TITLE_TILE_COUNT];
 static uint8_t terrain_rows_backup[TERRAIN_TILE_COUNT];
 static bool planet_surface_phase = false;
@@ -495,6 +497,7 @@ static void start_game_over_sequence(void)
     gameover_anim_tick  = 0;
     gameover_anim_step  = 0;
     gameover_exit_armed = false;
+    note_score(score_get());
     gameover_escape_active   = false;
     gameover_escape_move_tick = 0;
     music_enabled       = false;
@@ -516,7 +519,6 @@ static void start_demo_mode(void)
     restore_full_palette();  // also restores ground palette
     planet_color_set = 0;
     starfield_init();
-    fire_start_armed = false;
     laser_fire_held = false;
     shield_points = SHIELD_START;
     planet_surface_phase = false;
@@ -540,10 +542,14 @@ static void start_demo_mode(void)
     sound_init();
     music_enabled = true;
     music_init(DEMO_MUSIC_FILENAME);
+    show_title_menu();
+    swallow_buttons();
 }
 
 static void start_gameplay_mode(void)
 {
+    hide_menu();
+    swallow_buttons();
     game_mode = GAME_MODE_PLAYING;
     shield_points = SHIELD_START;
     planet_timer = 0;
@@ -558,7 +564,6 @@ static void start_gameplay_mode(void)
     asteroid_set_level(0);
     defense_set_level(0);
     draw_shield_bar();
-    fire_start_armed = false;
 
     hide_title_tiles();
 
@@ -723,11 +728,6 @@ static void init_graphics(void)
     apply_starting_tilemap_layout();
 
 
-    printf("MAIN_MAP DATA: 0x%04X - 0x%04X\n", MAIN_MAP_DATA, MAIN_MAP_DATA + MAIN_MAP_DATA_SIZE);
-    printf("MAIN_MAP TILEMAP: 0x%04X - 0x%04X\n", MAIN_MAP_TILEMAP_DATA, MAIN_MAP_TILEMAP_DATA + MAIN_MAP_TILEMAP_SIZE);
-    printf("MAIN_MAP_CONFIG: 0x%04X\n", MAIN_MAP_CONFIG);
-    printf("MOTHERSHIP_CONFIG: 0x%04X\n", MOTHERSHIP_CONFIG);
-
 }
 
 void process_audio_frame(void) {
@@ -777,6 +777,25 @@ static LaserDirection get_laser_direction_4way(void)
     return LASER_NONE;
 }
 
+// The game stands still, so all that sounds is stopped; what's to go on, like the shuttle's motor, does that by itself.
+static void enter_pause(void)
+{
+    game_mode = GAME_MODE_PAUSED;
+    music_before_pause = music_enabled;
+    music_enabled = false;
+    opl_silence_all();
+    show_pause();
+}
+
+static void resume(void)
+{
+    game_mode = GAME_MODE_PLAYING;
+    music_enabled = music_before_pause;
+    hide_menu();
+    swallow_buttons();
+    laser_fire_held = true; // the direction that chose a line doesn't fire
+}
+
 static bool game_over_if_shields_depleted(void)
 {
     if (shield_points > 0)
@@ -788,8 +807,6 @@ static bool game_over_if_shields_depleted(void)
 
 int main(void)
 {
-    puts("Hello from Cosmic Arc!");
-
     // Match RPMegaRacer input setup: map RIA keyboard/gamepad streams to XRAM buffers.
     xregn(0, 0, 0, 1, KEYBOARD_INPUT);
     xregn(0, 0, 2, 1, GAMEPAD_INPUT);
@@ -802,6 +819,7 @@ int main(void)
     lander_init();
     score_init();
     init_input_system();
+    init_menus();
 
     // Audio Setup
     OPL_Config(1, OPL_ADDR);
@@ -835,15 +853,25 @@ int main(void)
             }
         }
 
-        if (game_mode == GAME_MODE_DEMO) {
-            bool fire_pressed = is_action_pressed(0, ACTION_FIRE);
+        if (game_mode == GAME_MODE_PLAYING && (pressed & (PRESS_PAUSE | PRESS_ESC))) {
+            enter_pause();
+            continue;
+        }
 
-            // Debounce the start action: require a press, then a release.
-            if (fire_pressed) {
-                fire_start_armed = true;
-            } else if (fire_start_armed) {
-                start_gameplay_mode();
+        if (game_mode == GAME_MODE_DEMO || game_mode == GAME_MODE_PAUSED) {
+            MenuAnswer answer = game_mode == GAME_MODE_DEMO ? title_menu() : pause_menu();
+            if (answer == MENU_QUIT) {
+                if (game_mode == GAME_MODE_PAUSED) note_score(score_get());
+                quit_game_cleanly();
+                return 0;
             }
+            if (answer == MENU_START) start_gameplay_mode();
+            if (answer == MENU_RESUME) resume();
+            if (answer == MENU_END_GAME) {
+                hide_menu();
+                start_game_over_sequence();
+            }
+            if (game_mode == GAME_MODE_PAUSED) continue;
         }
 
         if (game_mode == GAME_MODE_GAME_OVER) {
@@ -907,6 +935,7 @@ int main(void)
                 }
                 ++gameover_timer;
                 bool any = is_action_pressed(0, ACTION_FIRE)         ||
+                           is_action_pressed(0, ACTION_PAUSE)         ||
                            is_action_pressed(0, ACTION_THRUST)        ||
                            is_action_pressed(0, ACTION_REVERSE_THRUST)||
                            is_action_pressed(0, ACTION_ROTATE_LEFT)   ||

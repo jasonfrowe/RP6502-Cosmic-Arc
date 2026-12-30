@@ -30,6 +30,7 @@ target_link_options(CosmicArc PRIVATE -Os)
 
 target_sources(CosmicArc PRIVATE
     src/main.c
+    src/menus.c
     src/starfield.c
     src/mothership.c
     src/laser.c

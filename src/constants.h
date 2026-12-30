@@ -35,6 +35,13 @@
 
 #define SPRITE_DATA_END         (BEAM_DATA + BEAM_DATA_SIZE) // End address for sprite data
 
+// The menus: text on plane 2, on the lines under the Ark (menus.c)
+#define MENU_CONFIG             0xA000U
+#define MENU_PALETTE            0xA020U
+#define MENU_TEXT               0xA040U
+#define MENU_Y                  128
+#define MENU_ROWS               7
+
 // Main Map configuration
 #define MAIN_MAP_WIDTH_TILES 40
 #define MAIN_MAP_HEIGHT_TILES 30

@@ -44,3 +44,8 @@ void score_add(uint32_t points)
         score_draw();
     }
 }
+
+uint32_t score_get(void)
+{
+    return score;
+}
