@@ -10,6 +10,7 @@ Tractor beam    hold A         hold Space
 Pause           Start          Enter, Esc
 
 In the menus: A, Space or Enter chooses, B or Esc goes
-back. QUIT is on the title and in the pause menu.
+back. The pause has the way to the title, and the title has
+QUIT.
 
 The best score is kept in COSMICAR.DAT.

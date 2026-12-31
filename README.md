@@ -25,7 +25,7 @@ frames: 120
 The title shows a menu under the Ark: `START`, `CONTROLS` and `QUIT`, with the best score below. Choose with the **D-pad**, **left stick** or **arrow keys**, and select with **A**, **Space** or **Enter**.
 
 ### Pause
-**Start** on the gamepad, or **Enter** or **Esc**, pauses the game: `RESUME` (also **B** or **Esc**), `END GAME` or `QUIT`.
+**Start** on the gamepad, or **Enter**, **P** or **Esc**, pauses the game: `RESUME` (also **Start**, **B** or **Esc**) or `TITLE SCREEN`. The title has `QUIT`.
 
 ---
 

@@ -131,9 +131,11 @@ bool note_score(uint32_t score)
 // Lists to choose from
 // ---------------------------------------------------------------------------
 #define FIRST_ROW 2
-#define LINES 3
+#define TITLE_LINES 3
+#define PAUSE_LINES 2
 
 static const char *const *lines;
+static uint8_t line_count;
 static uint8_t chosen;
 static uint8_t blink;
 
@@ -144,12 +146,13 @@ static void draw_line(uint8_t i)
     draw_text(4, FIRST_ROW + i, lines[i], i == chosen ? COL_WHITE : COL_GREY, back);
 }
 
-static void draw_menu(const char *const *new_lines, uint8_t first)
+static void draw_menu(const char *const *new_lines, uint8_t count, uint8_t first)
 {
     lines = new_lines;
+    line_count = count;
     chosen = first;
     blink = 0;
-    for (uint8_t i = 0; i < LINES; i++) draw_line(i);
+    for (uint8_t i = 0; i < line_count; i++) draw_line(i);
 }
 
 static void choose(uint8_t i)
@@ -164,8 +167,8 @@ static void choose(uint8_t i)
 // True when the chosen line is wanted
 static bool run_menu(void)
 {
-    if (pressed & PRESS_UP) choose(chosen ? chosen - 1 : LINES - 1);
-    if (pressed & PRESS_DOWN) choose(chosen + 1 < LINES ? chosen + 1 : 0);
+    if (pressed & PRESS_UP) choose(chosen ? chosen - 1 : line_count - 1);
+    if (pressed & PRESS_DOWN) choose(chosen + 1 < line_count ? chosen + 1 : 0);
     if (!(blink & 15)) draw_text(2, FIRST_ROW + chosen, blink & 16 ? " " : "\x10", COL_YELLOW, COL_CHOSEN);
     blink++;
     return (pressed & (PRESS_FIRE | PRESS_PAUSE)) != 0;
@@ -174,7 +177,7 @@ static bool run_menu(void)
 // ---------------------------------------------------------------------------
 // The title
 // ---------------------------------------------------------------------------
-static const char *const title_lines[LINES] = {"START", "CONTROLS", "QUIT"};
+static const char *const title_lines[TITLE_LINES] = {"START", "CONTROLS", "QUIT"};
 enum { TITLE_START, TITLE_CONTROLS, TITLE_QUIT };
 
 static bool controls_shown;
@@ -183,7 +186,7 @@ static void draw_title_menu(uint8_t first)
 {
     controls_shown = false;
     open_panel(16, 7, "TO THE RESCUE");
-    draw_menu(title_lines, first);
+    draw_menu(title_lines, TITLE_LINES, first);
     draw_text(2, 6, "BEST", COL_AQUA, COL_PANEL);
     draw_score(8, 6, best_score);
 }
@@ -212,7 +215,7 @@ MenuAnswer title_menu(void)
         if (pressed) draw_title_menu(TITLE_CONTROLS);
         return MENU_NOTHING;
     }
-    if (pressed & PRESS_ESC) choose(TITLE_QUIT);
+    if (pressed & (PRESS_ESC | PRESS_BACK)) choose(TITLE_QUIT);
     if (!run_menu()) return MENU_NOTHING;
     if (chosen == TITLE_CONTROLS) {
         draw_controls();
@@ -224,17 +227,18 @@ MenuAnswer title_menu(void)
 // ---------------------------------------------------------------------------
 // Pause
 // ---------------------------------------------------------------------------
-static const char *const pause_lines[LINES] = {"RESUME", "END GAME", "QUIT"};
+static const char *const pause_lines[PAUSE_LINES] = {"RESUME", "TITLE SCREEN"};
 
 void show_pause(void)
 {
-    open_panel(16, 6, "PAUSED");
-    draw_menu(pause_lines, 0);
+    open_panel(18, 5, "PAUSED");
+    draw_menu(pause_lines, PAUSE_LINES, 0);
 }
 
 MenuAnswer pause_menu(void)
 {
-    static const MenuAnswer answers[LINES] = {MENU_RESUME, MENU_END_GAME, MENU_QUIT};
-    if (pressed & (PRESS_ESC | PRESS_BACK)) return MENU_RESUME;
+    static const MenuAnswer answers[PAUSE_LINES] = {MENU_RESUME, MENU_TITLE};
+    // Start goes on, whatever is chosen. (Enter is Start too, but here it chooses)
+    if ((pressed & (PRESS_ESC | PRESS_BACK | PRESS_PAUSE)) && !(pressed & PRESS_FIRE)) return MENU_RESUME;
     return run_menu() ? answers[chosen] : MENU_NOTHING;
 }

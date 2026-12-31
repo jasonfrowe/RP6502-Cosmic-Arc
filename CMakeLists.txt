@@ -46,18 +46,3 @@ target_sources(CosmicArc PRIVATE
 )
 
 target_compile_definitions(CosmicArc PRIVATE USE_NATIVE_OPL2)
-
-add_executable(GamepadMapper)
-rp6502_executable(GamepadMapper
-    DATA file
-    RESET file
-)
-
-# For size, at link time too: with LTO that is where the code is generated.
-target_compile_options(GamepadMapper PRIVATE -Os)
-target_link_options(GamepadMapper PRIVATE -Os)
-
-target_sources(GamepadMapper PRIVATE
-    src/gamepad_mapper.c
-    src/input.c
-)

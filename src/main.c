@@ -529,6 +529,7 @@ static void start_demo_mode(void)
     laser_init();
     beasties_reset();
     mothership_reset();
+    mothership_consume_respawned_after_destruction(); // whoever left while the Ark blew up: it isn't a respawn
     mothership_set_sfx_enabled(false);
     set_deep_space_terrain();
     update_launch_tube();
@@ -861,15 +862,19 @@ int main(void)
         if (game_mode == GAME_MODE_DEMO || game_mode == GAME_MODE_PAUSED) {
             MenuAnswer answer = game_mode == GAME_MODE_DEMO ? title_menu() : pause_menu();
             if (answer == MENU_QUIT) {
-                if (game_mode == GAME_MODE_PAUSED) note_score(score_get());
                 quit_game_cleanly();
                 return 0;
             }
             if (answer == MENU_START) start_gameplay_mode();
             if (answer == MENU_RESUME) resume();
-            if (answer == MENU_END_GAME) {
+            if (answer == MENU_TITLE) {
+                note_score(score_get());
                 hide_menu();
-                start_game_over_sequence();
+                lander_reset();
+                beasties_hide_all();
+                defense_hide();
+                start_demo_mode();
+                continue;
             }
             if (game_mode == GAME_MODE_PAUSED) continue;
         }
@@ -976,9 +981,8 @@ int main(void)
                     // Deep space + gamepad: 4-way dominant-axis from raw analog;
                     // falls back to D-pad when stick is at centre.
                     dir = get_laser_direction_4way();
-                    // If neither analog nor D-pad fired, try the custom-mapped
-                    // buttons from JOYSTICK_CA.DAT (handles odd/non-standard
-                    // gamepads that report directions via sticks bits, BTN0, etc.).
+                    // If neither analog nor D-pad fired, try the stick's own
+                    // direction bits.
                     // is_action_pressed also covers keyboard, so no separate check needed.
                     if (dir == LASER_NONE) {
                         if      (is_action_pressed(0, ACTION_THRUST))         dir = LASER_UP;
