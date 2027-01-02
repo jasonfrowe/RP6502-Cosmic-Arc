@@ -179,6 +179,8 @@ static bool run_menu(void)
 // ---------------------------------------------------------------------------
 static const char *const title_lines[TITLE_LINES] = {"START", "CONTROLS", "QUIT"};
 enum { TITLE_START, TITLE_CONTROLS, TITLE_QUIT };
+// QUIT is there only if a launcher started us: without one, exit() stops a MiSTer, a Pocket, RetroArch or a web page for good
+static bool launched;
 
 static bool controls_shown;
 
@@ -186,13 +188,14 @@ static void draw_title_menu(uint8_t first)
 {
     controls_shown = false;
     open_panel(16, 7, "TO THE RESCUE");
-    draw_menu(title_lines, TITLE_LINES, first);
+    draw_menu(title_lines, launched ? TITLE_LINES : TITLE_QUIT, first);
     draw_text(2, 6, "BEST", COL_AQUA, COL_PANEL);
     draw_score(8, 6, best_score);
 }
 
 void show_title_menu(void)
 {
+    launched = ria_attr_get(RIA_ATTR_LAUNCHER) > 0;
     draw_title_menu(TITLE_START);
 }
 
@@ -215,7 +218,7 @@ MenuAnswer title_menu(void)
         if (pressed) draw_title_menu(TITLE_CONTROLS);
         return MENU_NOTHING;
     }
-    if (pressed & (PRESS_ESC | PRESS_BACK)) choose(TITLE_QUIT);
+    if (launched && (pressed & (PRESS_ESC | PRESS_BACK))) choose(TITLE_QUIT);
     if (!run_menu()) return MENU_NOTHING;
     if (chosen == TITLE_CONTROLS) {
         draw_controls();

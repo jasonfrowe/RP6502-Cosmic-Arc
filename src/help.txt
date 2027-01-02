@@ -10,7 +10,7 @@ Tractor beam    hold A         hold Space
 Pause           Start          Enter, Esc
 
 In the menus: A, Space or Enter chooses, B or Esc goes
-back. The pause has the way to the title, and the title has
-QUIT.
+back. The pause has the way to the title. Started from a
+launcher, the title has QUIT.
 
 The best score is kept in COSMICAR.DAT.
